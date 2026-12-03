@@ -17,6 +17,8 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://catalog:catalog@db:5432/catalog
+      FUNCTION_URL: ${FUNCTION_URL:-}
+      FUNCTION_TOKEN: ${FUNCTION_TOKEN:-}
     ports:
       - "8080:8080"
     depends_on:

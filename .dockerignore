@@ -3,3 +3,7 @@ __pycache__
 .git
 .env
 *.pyc
+k8s
+function
+docs
+scripts

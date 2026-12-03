@@ -6,6 +6,8 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field, field_validator
 
+from app.activity import notify_activity
+
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is required")
@@ -46,6 +48,10 @@ class Item(ItemIn):
     id: int
 
 
+class CreatedItem(Item):
+    activity_logged: bool
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     pool.open()
@@ -58,6 +64,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Catalog API", lifespan=lifespan)
+
+
+@app.get("/live")
+def live() -> dict[str, str]:
+    return {"status": "ok"}
 
 
 @app.get("/health")
@@ -104,7 +115,7 @@ def get_item(item_id: int) -> dict:
     return row
 
 
-@app.post("/items", response_model=Item, status_code=201)
+@app.post("/items", response_model=CreatedItem, status_code=201)
 def create_item(item: ItemIn) -> dict:
     with pool.connection() as conn:
         row = conn.execute(
@@ -116,4 +127,5 @@ def create_item(item: ItemIn) -> dict:
             (item.name, item.price_cents, item.stock),
         ).fetchone()
         conn.commit()
+    row["activity_logged"] = notify_activity(row)
     return row
