@@ -112,7 +112,7 @@ gcloud container clusters create catalog \
 gcloud container clusters get-credentials catalog --zone=us-central1-a
 ```
 
-5. Create the database virtual machine in the console: name `catalog-db`, zone `us-central1-a`, machine type `e2-micro`, boot disk 20 GB standard persistent disk, no external IP. Then install PostgreSQL, create database `catalog` and user `catalog`, and listen on the VM's internal IP. Allow port 5432 only from the cluster nodes.
+5. Create the database virtual machine in the console: name `catalog-db`, zone `us-central1-a`, machine type `e2-micro`, boot disk Debian, 20 GB standard persistent disk, no external IP. Install PostgreSQL with `scripts/setup-postgres.sh`. The firewall rule `catalog-db-from-pods` allows port 5432 only from the cluster's pod addresses (`10.80.0.0/14`) and only to instances tagged `catalog-db`. The database listens on the VM's internal address, `10.128.0.4`.
 
 6. Give the API the three settings, then start it. Replace the host and the password with the VM's internal IP and the database password:
 
