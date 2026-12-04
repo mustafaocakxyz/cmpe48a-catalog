@@ -95,7 +95,7 @@ gcloud artifacts repositories create catalog \
   --repository-format=docker --location=us-central1
 
 gcloud auth configure-docker us-central1-docker.pkg.dev
-docker build -t us-central1-docker.pkg.dev/cmpe48a-catalog/catalog/api:latest .
+docker build --platform linux/amd64 -t us-central1-docker.pkg.dev/cmpe48a-catalog/catalog/api:latest .
 docker push us-central1-docker.pkg.dev/cmpe48a-catalog/catalog/api:latest
 ```
 
